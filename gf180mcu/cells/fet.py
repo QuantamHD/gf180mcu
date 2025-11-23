@@ -999,6 +999,8 @@ def nfet(
     volt: str = "3.3V",
     bulk: str = "None",
     con_bet_fin: int = 1,
+    enable_left_diffusion_contacts: bool = True,
+    enable_right_diffusion_contacts: bool = True,
     gate_con_pos: str = "alternating",
     interdig: int = 0,
     patt: str = "",
@@ -1024,10 +1026,11 @@ def nfet(
         bulk : String of bulk connection type (None, Bulk Tie, Guard Ring)
         con_bet_fin : boolean of having contacts for diffusion between fingers
         gate_con_pos : string of choosing the gate contact position (bottom, top, alternating )
+        enable_left_diffusion_contacts: enable diffusion contacts on the left side of the transisitor
+        enable_right_diffusion_contacts: enable diffusion contacts on the right side of the transisitor
 
     """
     # used layers and dimensions
-
     end_cap: float = 0.22
     if volt == "3.3V":
         comp_spacing: float = 0.28
@@ -1087,7 +1090,7 @@ def nfet(
 
     sd_diff.dxmin = sd_diff_intr.dxmin - cmpc_size[0]
     sd_diff.dymin = sd_diff_intr.dymin - (sd_diff.dysize - sd_diff_intr.dysize) / 2
-
+    
     sd_con = via_stack(
         x_range=(sd_diff.dxmin, sd_diff_intr.dxmin),
         y_range=(sd_diff.dymin, sd_diff.dymax),
@@ -1097,7 +1100,11 @@ def nfet(
     if (
         column_pitch := sd_l + nf * l_gate + (nf - 1) * inter_sd_l + 2 * (con_comp_enc)
     ) != 0:
-        c_inst.add_ref(component=sd_con, columns=2, column_pitch=column_pitch)
+        if enable_left_diffusion_contacts:
+            c_inst.add_ref(component=sd_con, columns=1, column_pitch=column_pitch)
+        if enable_right_diffusion_contacts:
+            right_contacts = c_inst.add_ref(component=sd_con, columns=1, column_pitch=column_pitch)
+            right_contacts.x = right_contacts.x + column_pitch
     else:
         c_inst.add_ref(component=sd_con)
 
