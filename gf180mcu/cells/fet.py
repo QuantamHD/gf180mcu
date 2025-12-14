@@ -1045,7 +1045,7 @@ def nfet(
 
     con_size = 0.22
     con_sp = 0.28
-    con_comp_enc = 0.07
+    con_comp_enc = 0.075
     con_pl_enc = 0.07
     dg_enc_cmp = 0.24
     dg_enc_poly = 0.4
